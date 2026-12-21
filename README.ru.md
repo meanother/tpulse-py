@@ -4,13 +4,21 @@
 [![Статус сборки](https://github.com/meanother/tpulse-py/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/meanother/tpulse-py/actions/workflows/build.yml)
 [![Покрытие кода](https://img.shields.io/codecov/c/github/meanother/tpulse-py/main)](https://app.codecov.io/gh/meanother/tpulse-py)
 [![Качество кода](https://qlty.sh/gh/meanother/projects/tpulse-py/maintainability)](https://qlty.sh/gh/meanother/projects/tpulse-py)
-[![Всего скачиваний](https://static.pepy.tech/badge/tpulse)](https://pepy.tech/projects/tpulse)
-[![Скачиваний за месяц](https://static.pepy.tech/badge/tpulse/month)](https://pepy.tech/projects/tpulse)
 
 [English](https://github.com/meanother/tpulse-py/blob/main/README.md)
 
 Синхронный Python-клиент для «Пульса», социальной сети Т-Банка для инвесторов.
 Проверен на Python 3.7–3.14.
+
+## Скачивания с PyPI
+
+[![За 7 дней](https://static.pepy.tech/personalized-badge/tpulse?period=week&units=none&left_text=7%20%D0%B4%D0%BD%D0%B5%D0%B9)][pepy]
+[![За 30 дней](https://static.pepy.tech/personalized-badge/tpulse?period=month&units=none&left_text=30%20%D0%B4%D0%BD%D0%B5%D0%B9)][pepy]
+[![За всё время](https://static.pepy.tech/personalized-badge/tpulse?period=total&units=none&left_text=%D0%92%D1%81%D0%B5%D0%B3%D0%BE)][pepy]
+
+[Статистика по дням и версиям на Pepy.tech][pepy]
+
+[pepy]: https://pepy.tech/projects/tpulse
 
 ## Установка
 

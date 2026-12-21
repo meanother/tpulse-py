@@ -4,13 +4,21 @@
 [![Build status](https://github.com/meanother/tpulse-py/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/meanother/tpulse-py/actions/workflows/build.yml)
 [![Code coverage](https://img.shields.io/codecov/c/github/meanother/tpulse-py/main)](https://app.codecov.io/gh/meanother/tpulse-py)
 [![Code quality](https://qlty.sh/gh/meanother/projects/tpulse-py/maintainability)](https://qlty.sh/gh/meanother/projects/tpulse-py)
-[![Total downloads](https://static.pepy.tech/badge/tpulse)](https://pepy.tech/projects/tpulse)
-[![Monthly downloads](https://static.pepy.tech/badge/tpulse/month)](https://pepy.tech/projects/tpulse)
 
 [Русский](https://github.com/meanother/tpulse-py/blob/main/README.ru.md)
 
 Synchronous Python client for Pulse, T-Bank’s social network for investors.
 Tested on Python 3.7–3.14.
+
+## PyPI downloads
+
+[![Last 7 days](https://static.pepy.tech/personalized-badge/tpulse?period=week&units=none&left_text=7%20days)][pepy]
+[![Last 30 days](https://static.pepy.tech/personalized-badge/tpulse?period=month&units=none&left_text=30%20days)][pepy]
+[![All time](https://static.pepy.tech/personalized-badge/tpulse?period=total&units=none&left_text=All%20time)][pepy]
+
+[Downloads by day and version on Pepy.tech][pepy]
+
+[pepy]: https://pepy.tech/projects/tpulse
 
 ## Installation
 
