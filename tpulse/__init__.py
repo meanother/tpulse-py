@@ -1,4 +1,6 @@
-"""version"""
-from tpulse.sync_client import PulseClient as TinkoffPulse  # noqa
+"""Synchronous client for the T-Bank Pulse API."""
 
-__version__ = "0.1.9"
+from tpulse.sync_client import PulseClient as TinkoffPulse
+
+__all__ = ["TinkoffPulse"]
+__version__ = "0.2.0"

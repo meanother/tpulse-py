@@ -1,16 +1,52 @@
 [build-system]
-requires = ["flit_core >=3.2,<4"]
+requires = ["flit_core>=3.12,<4"]
 build-backend = "flit_core.buildapi"
 
 [project]
 name = "tpulse"
 authors = [{name = "Semenov Artur", email = "juicehq@yandex.ru"}]
-license = {file = "LICENSE"}
-classifiers = ["License :: OSI Approved :: MIT License"]
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.7",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
 dynamic = ["version", "description"]
 readme = "README.md"
 requires-python = ">=3.7"
-dependencies = [ "httpx >= 0.21.1", "fake_useragent >= 0.1.11"]
+dependencies = [
+    "httpx>=0.24.1,<0.25; python_version < '3.8'",
+    "httpx>=0.28.1,<1; python_version >= '3.8'",
+]
 
 [project.urls]
 Home = "https://github.com/meanother/tpulse-py"
+
+[dependency-groups]
+test = ["pytest>=7.4.4"]
+lint = ["ruff>=0.14"]
+coverage = ["coverage>=7.2.7"]
+
+[tool.flit.sdist]
+include = ["README.ru.md", "tests/*.py", "tox.ini"]
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py37"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 5

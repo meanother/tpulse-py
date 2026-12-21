@@ -1,121 +1,102 @@
-"""Sync Client for TCS PULSE api"""
-from typing import Dict, Optional
+"""Synchronous client for the Pulse API."""
+
+from typing import Any, Dict, Optional, TypeVar
+from urllib.parse import quote
 
 import httpx
-from fake_useragent import UserAgent
-from fake_useragent.errors import FakeUserAgentError
 
 from tpulse import settings
 
-try:
-    ua = UserAgent().random
-except (IndexError, FakeUserAgentError):
-    ua = settings.USER_AGENT
+Payload = Dict[str, Any]
+_Client = TypeVar("_Client", bound="ClientBase")
+
+
+def _path_segment(value: str) -> str:
+    """Keep an identifier in a single URL path segment."""
+    if value in ("", ".", ".."):
+        raise ValueError("Expected a non-empty Pulse identifier other than '.' or '..'")
+    return quote(value, safe="")
 
 
 class ClientBase:
-    """Base class for API client"""
+    """Manage a single connection pool for Pulse requests."""
 
-    def __init__(self, base_url: str):
-        headers = {
-            "Content-type": "application/json",
-            "Accept": "application/json",
-            "User-agent": ua,
-        }
-        data = {"appName": "invest", "origin": "web", "platform": "web"}
-        self._client = httpx.Client(base_url=base_url, headers=headers, params=data)
+    BASE_URL = settings.BASE_URL
 
-    def __enter__(self) -> "ClientBase":
+    def __init__(
+        self,
+        base_url: Optional[str] = None,
+        *,
+        timeout: float = settings.TIMEOUT_SEC,
+        transport: Optional[httpx.BaseTransport] = None,
+    ) -> None:
+        self._client = httpx.Client(
+            base_url=base_url or self.BASE_URL,
+            headers={
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "User-Agent": settings.USER_AGENT,
+            },
+            params={"appName": "invest", "origin": "web", "platform": "web"},
+            timeout=timeout,
+            transport=transport,
+        )
+
+    def __enter__(self: _Client) -> _Client:
         return self
 
-    def __exit__(self, exc_type, exc_value, traceback):
+    def __exit__(self, exc_type, exc_value, traceback) -> None:
         self.close()
 
-    def close(self):
-        """Close network connections"""
+    def close(self) -> None:
+        """Close network connections."""
         self._client.close()
 
-    def _get(self, url, data, timeout=settings.TIMEOUT_SEC):
-        """GET request to Dadata API"""
-        response = self._client.get(url, params=data, timeout=timeout)
+    def _get(self, path: str, params: Optional[Dict[str, Any]] = None) -> Optional[Payload]:
+        response = self._client.get(path, params=params)
         response.raise_for_status()
-        return response.json()
+        data = response.json()
+        if not isinstance(data, dict) or data.get("status") != "Ok":
+            return None
+        payload = data.get("payload")
+        return payload if isinstance(payload, dict) else None
+
+    def _posts(self, path: str, cursor: Optional[int], params: Dict[str, Any]) -> Optional[Payload]:
+        params.setdefault("limit", 30)
+        # Pulse starts at the latest posts only when the cursor is omitted.
+        if cursor is not None:
+            params["cursor"] = cursor
+        return self._get(path, params)
 
 
-class UserClient(ClientBase):
-    """User class for tpulse api"""
+class PulseClient(ClientBase):
+    """Access profiles and posts through one HTTP client."""
 
-    BASE_URL = "https://www.tinkoff.ru/api/invest-gw/social/v1/"
-
-    def __init__(self):
-        super().__init__(base_url=self.BASE_URL)
-
-    def user_info(self, name: str) -> Optional[Dict]:
-        """get user info by username"""
-        url = "profile/nickname/%s" % name
-        response = self._get(url, data=None)
-        return response["payload"] if response["status"] == "Ok" else None
-
-    def user_posts(self, user_id: str, cursor: int, **kwargs) -> Optional[Dict]:
-        """get user posts by user id"""
-        url = "profile/%s/post" % user_id
-        data = {"limit": 30, "cursor": cursor}
-        data.update(kwargs)
-        response = self._get(url, data)
-        return response["payload"] if response["status"] == "Ok" else None
-
-
-class PostClient(ClientBase):
-    """Ticker class for tpulse api"""
-
-    BASE_URL = "https://www.tinkoff.ru/api/invest-gw/social/v1/"
-
-    def __init__(self):
-        super().__init__(base_url=self.BASE_URL)
-
-    def posts(self, ticker: str, cursor: int, **kwargs) -> Optional[Dict]:
-        """get post info by ticker"""
-        url = "post/instrument/%s" % ticker
-        data = {"limit": 30, "cursor": cursor}
-        data.update(kwargs)
-        response = self._get(url, data)
-        return response["payload"] if response["status"] == "Ok" else None
-
-
-class PulseClient:
-    """Sync client for tpulse api"""
-
-    def __init__(self):
-        self._user = UserClient()
-        self._post = PostClient()
-
-    def test(self):
-        """test func"""
-        pass
-
-    def get_user_info(self, name: str) -> Optional[Dict]:
-        """Get user info"""
-        return self._user.user_info(name)
+    def get_user_info(self, name: str) -> Optional[Payload]:
+        """Get a profile by nickname."""
+        return self._get(f"profile/nickname/{_path_segment(name)}")
 
     def get_posts_by_user_id(
-        self, user_id: str, cursor: int = 999999999, **kwargs
-    ) -> Optional[Dict]:
-        """Collect last 30 posts for user"""
-        return self._user.user_posts(user_id, cursor, **kwargs)
+        self, user_id: str, cursor: Optional[int] = None, **kwargs: Any
+    ) -> Optional[Payload]:
+        """Get a user's posts, optionally continuing from nextCursor."""
+        return self._posts(f"profile/{_path_segment(user_id)}/post", cursor, kwargs)
 
     def get_posts_by_ticker(
-        self, ticker: str, cursor: int = 999999999, **kwargs
-    ) -> Optional[Dict]:
-        """Collect last 30 posts for ticker"""
-        return self._post.posts(ticker, cursor, **kwargs)
+        self, ticker: str, cursor: Optional[int] = None, **kwargs: Any
+    ) -> Optional[Payload]:
+        """Get posts for a ticker, optionally continuing from nextCursor."""
+        return self._posts(f"post/instrument/{_path_segment(ticker)}", cursor, kwargs)
 
-    def __enter__(self) -> "PulseClient":
-        return self
 
-    def __exit__(self, exc_type, exc_value, traceback):
-        self.close()
+class UserClient(PulseClient):
+    """Keep the original standalone profile client interface."""
 
-    def close(self):
-        """Close network connections"""
-        self._user.close()
-        self._post.close()
+    user_info = PulseClient.get_user_info
+    user_posts = PulseClient.get_posts_by_user_id
+
+
+class PostClient(PulseClient):
+    """Keep the original standalone ticker client interface."""
+
+    posts = PulseClient.get_posts_by_ticker
